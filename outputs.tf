@@ -1,0 +1,34 @@
+output "ecr_repository_urls" {
+  description = "A map from ECR repository name to repository URL for the enrollment application images."
+  value       = { for name, repo in aws_ecr_repository.enrollment : name => repo.repository_url }
+}
+
+output "eks_cluster" {
+  description = "The EKS cluster that runs the enrollment application."
+  value       = aws_eks_cluster.enrollment
+}
+
+output "github_actions_ecr_push_role" {
+  description = "The IAM role that GitHub Actions workflows in the application repository assume to push images to ECR."
+  value       = aws_iam_role.github_actions_ecr_push
+}
+
+output "sops_decrypt_role" {
+  description = "The IAM role that Flux's kustomize-controller uses (via EKS Pod Identity) to decrypt SOPS-managed secrets."
+  value       = aws_iam_role.sops_decrypt
+}
+
+output "sops_kms_key" {
+  description = "The KMS key that SOPS uses to encrypt Kubernetes secrets in the cluster configuration repository."
+  value       = aws_kms_key.sops
+}
+
+output "subnets" {
+  description = "The subnets within the cyhy-enrollment VPC."
+  value       = module.subnets
+}
+
+output "vpc" {
+  description = "The cyhy-enrollment VPC."
+  value       = module.vpc
+}
