@@ -38,7 +38,7 @@ repository, not from this Terraform.
   tags = {
     Application = "CyHy Enrollment"
     Team        = "VM Fusion - Development"
-    Workspace   = "dev-a"
+    Workspace   = "<workspace>"
   }
   ```
 
