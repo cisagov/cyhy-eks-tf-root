@@ -5,13 +5,13 @@
 resource "aws_kms_key" "sops" {
   provider = aws.provisionaccount
 
-  description         = "Encrypts SOPS-managed secrets for cyhy-enrollment GitOps."
+  description         = "Encrypts SOPS-managed secrets for the CyHy EKS cluster GitOps repository."
   enable_key_rotation = true
 }
 
 resource "aws_kms_alias" "sops" {
   provider = aws.provisionaccount
 
-  name          = "alias/cyhy-enrollment-sops"
+  name          = "alias/cyhy-eks-sops"
   target_key_id = aws_kms_key.sops.key_id
 }

@@ -7,7 +7,7 @@ terraform {
     bucket         = ""
     dynamodb_table = "terraform-state-lock"
     encrypt        = true
-    key            = "cyhy-enrollment-tf-root/terraform.tfstate"
+    key            = "cyhy-eks-tf-root/terraform.tfstate"
     profile        = "cool-terraform-backend"
     region         = "us-east-1"
   }

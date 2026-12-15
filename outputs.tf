@@ -4,7 +4,7 @@ output "ecr_repository_urls" {
 }
 
 output "eks_cluster" {
-  description = "The EKS cluster that runs the enrollment application."
+  description = "The CyHy EKS cluster."
   value       = aws_eks_cluster.enrollment
 }
 

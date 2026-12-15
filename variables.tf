@@ -41,7 +41,7 @@ variable "ecr_repository_names" {
 }
 
 variable "eks_cluster_name" {
-  default     = "cyhy-enrollment"
+  default     = "cyhy"
   description = "The name of the EKS cluster (also used to prefix the IAM roles associated with the cluster)."
   nullable    = false
   type        = string

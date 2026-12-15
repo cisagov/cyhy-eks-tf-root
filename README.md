@@ -1,42 +1,38 @@
-# cyhy-enrollment-tf-root #
+# cyhy-eks-tf-root #
 
-[![GitHub Build Status](https://github.com/cisagov/cyhy-enrollment-tf-root/workflows/build/badge.svg)](https://github.com/cisagov/cyhy-enrollment-tf-root/actions)
-[![License](https://img.shields.io/github/license/cisagov/cyhy-enrollment-tf-root)](https://spdx.org/licenses/)
-[![CodeQL](https://github.com/cisagov/cyhy-enrollment-tf-root/workflows/CodeQL/badge.svg)](https://github.com/cisagov/cyhy-enrollment-tf-root/actions/workflows/codeql-analysis.yml)
+[![GitHub Build Status](https://github.com/cisagov/cyhy-eks-tf-root/workflows/build/badge.svg)](https://github.com/cisagov/cyhy-eks-tf-root/actions)
+[![License](https://img.shields.io/github/license/cisagov/cyhy-eks-tf-root)](https://spdx.org/licenses/)
+[![CodeQL](https://github.com/cisagov/cyhy-eks-tf-root/workflows/CodeQL/badge.svg)](https://github.com/cisagov/cyhy-eks-tf-root/actions/workflows/codeql-analysis.yml)
 
-This is a Terraform root module that stands up the AWS infrastructure
-for the [CyHy enrollment
-application](https://github.com/cisagov/cyhy-enrollment) in a Cyber
-Hygiene (CyHy) account within a COOL deployment: a VPC, an [EKS Auto
+This is a Terraform root module that deploys the Kubernetes platform
+for Cyber Hygiene (CyHy) services in AWS: a VPC, an [EKS Auto
 Mode](https://docs.aws.amazon.com/eks/latest/userguide/automode.html)
-cluster, ECR repositories for the application images, a KMS key for
+cluster, ECR repositories for application images, a KMS key for
 SOPS-encrypted GitOps secrets, and the IAM plumbing that connects them
 (GitHub Actions OIDC federation for image pushes and an EKS Pod
-Identity role so Flux can decrypt secrets).
+Identity role that allows Flux to decrypt secrets).
 
-Everything above the cluster line - Flux itself, CloudNativePG, and the
-application - is deployed via GitOps from the cluster configuration
-repository, not from this Terraform.
+Workloads are deployed via GitOps from a cluster configuration
+repository, not from this Terraform.  The [CyHy enrollment
+application](https://github.com/cisagov/cyhy-enrollment) is the first
+such workload.
 
 ## Pre-requisites ##
 
 - [Terraform](https://www.terraform.io/) installed on your system.
-- An accessible AWS S3 bucket to store Terraform state, supplied at
-  init time (see [`backend.tf`](backend.tf)); each COOL deployment has
-  its own state bucket in its Terraform account.
-- An accessible AWS DynamoDB database to store the Terraform state lock
-  (specified in [`backend.tf`](backend.tf)).
-- AWS profiles configured per
-  [`cisagov/cool-aws-profiles`](https://github.com/cisagov/cool-aws-profiles):
-  `cool-terraform-backend` and `cool-cyhy-provisionaccount`.
-- A CyHy account bootstrapped by
+- An accessible AWS S3 bucket to store Terraform state.  The bucket
+  name is supplied at `terraform init` time (see
+  [`backend.tf`](backend.tf)).
+- An accessible AWS DynamoDB database to store the Terraform state
+  lock (specified in [`backend.tf`](backend.tf)).
+- To configure the Cyber Hygiene account, we strongly recommend using
   [`cisagov/cool-accounts-cyhy-tf-root`](https://github.com/cisagov/cool-accounts-cyhy-tf-root).
 - A Terraform [variables](variables.tf) file customized for your use
   case, for example:
 
   ```hcl
   tags = {
-    Application = "CyHy Enrollment"
+    Application = "Cyber Hygiene"
     Team        = "VM Fusion - Development"
     Workspace   = "<workspace>"
   }
@@ -45,13 +41,12 @@ repository, not from this Terraform.
 ## Usage ##
 
 ```console
-terraform init \
-  -backend-config=<tfvars_repo>/cyhy-enrollment-tf-root/<workspace>.tfconfig
+terraform init -backend-config=<workspace>.tfconfig
 terraform workspace new <workspace>
-terraform apply -var-file=<tfvars_repo>/cyhy-enrollment-tf-root/<workspace>.tfvars
+terraform apply -var-file=<workspace>.tfvars
 ```
 
-where the tfconfig file supplies the deployment's state bucket name:
+where the tfconfig file supplies the Terraform state bucket name:
 
 ```hcl
 bucket = "<terraform_state_bucket>"
@@ -114,7 +109,7 @@ bucket = "<terraform_state_bucket>"
 | aws\_region | The AWS region to deploy into (e.g. "us-east-1"). | `string` | `"us-east-1"` | no |
 | ecr\_images\_to\_keep | The number of images to retain in each ECR repository before the lifecycle policy expires the oldest. | `number` | `20` | no |
 | ecr\_repository\_names | The names of the ECR repositories to create for the enrollment application images. | `list(string)` | ```[ "cyhy-enrollment-api", "cyhy-enrollment-frontend" ]``` | no |
-| eks\_cluster\_name | The name of the EKS cluster (also used to prefix the IAM roles associated with the cluster). | `string` | `"cyhy-enrollment"` | no |
+| eks\_cluster\_name | The name of the EKS cluster (also used to prefix the IAM roles associated with the cluster). | `string` | `"cyhy"` | no |
 | eks\_cluster\_version | The Kubernetes version of the EKS cluster (e.g. "1.33"). | `string` | `"1.33"` | no |
 | eks\_endpoint\_public\_access | Whether the EKS cluster API endpoint is reachable from the internet (true is reasonable for a development deployment; access is still authenticated and authorized via IAM). | `bool` | `true` | no |
 | flux\_kustomize\_controller\_service\_account | The name of the Kubernetes service account used by Flux's kustomize-controller (granted SOPS KMS decryption via EKS Pod Identity). | `string` | `"kustomize-controller"` | no |
@@ -128,7 +123,7 @@ bucket = "<terraform_state_bucket>"
 | Name | Description |
 | ---- | ----------- |
 | ecr\_repository\_urls | A map from ECR repository name to repository URL for the enrollment application images. |
-| eks\_cluster | The EKS cluster that runs the enrollment application. |
+| eks\_cluster | The CyHy EKS cluster. |
 | github\_actions\_ecr\_push\_role | The IAM role that GitHub Actions workflows in the application repository assume to push images to ECR. |
 | sops\_decrypt\_role | The IAM role that Flux's kustomize-controller uses (via EKS Pod Identity) to decrypt SOPS-managed secrets. |
 | sops\_kms\_key | The KMS key that SOPS uses to encrypt Kubernetes secrets in the cluster configuration repository. |
@@ -138,17 +133,9 @@ bucket = "<terraform_state_bucket>"
 
 ## Notes ##
 
-- This root module is the first Kubernetes/EKS workload in the COOL;
-  there is no in-house precedent for the IAM actions it requires.  The
-  `ProvisionAccount` role's policies in
-  [`cisagov/cool-accounts-cyhy-tf-root`](https://github.com/cisagov/cool-accounts-cyhy-tf-root)
-  do not yet enumerate the EKS/ECR/KMS actions used here, so applying
-  as `ProvisionAccount` requires a `ProvisionCyHyEnrollment`-style
-  policy to be added there first; until then an account administrator
-  can apply this configuration directly.
-- Running `pre-commit` requires running `terraform init` in every
-  directory that contains Terraform code. In this repository, that is
-  only the main directory.
+Running `pre-commit` requires running `terraform init` in every
+directory that contains Terraform code. In this repository, that is
+only the main directory.
 
 ## Contributing ##
 
