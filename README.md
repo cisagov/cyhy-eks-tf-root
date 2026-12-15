@@ -110,7 +110,7 @@ bucket = "<terraform_state_bucket>"
 | ecr\_images\_to\_keep | The number of images to retain in each ECR repository before the lifecycle policy expires the oldest. | `number` | `20` | no |
 | ecr\_repository\_names | The names of the ECR repositories to create for the enrollment application images. | `list(string)` | ```[ "cyhy-enrollment-api", "cyhy-enrollment-frontend" ]``` | no |
 | eks\_cluster\_name | The name of the EKS cluster (also used to prefix the IAM roles associated with the cluster). | `string` | `"cyhy"` | no |
-| eks\_cluster\_version | The Kubernetes version of the EKS cluster (e.g. "1.33"). | `string` | `"1.33"` | no |
+| eks\_cluster\_version | The Kubernetes version of the EKS cluster (e.g. "1.37"). | `string` | `"1.37"` | no |
 | eks\_endpoint\_public\_access | Whether the EKS cluster API endpoint is reachable from the internet (true is reasonable for a development deployment; access is still authenticated and authorized via IAM). | `bool` | `true` | no |
 | flux\_kustomize\_controller\_service\_account | The name of the Kubernetes service account used by Flux's kustomize-controller (granted SOPS KMS decryption via EKS Pod Identity). | `string` | `"kustomize-controller"` | no |
 | flux\_namespace | The Kubernetes namespace where Flux is installed. | `string` | `"flux-system"` | no |

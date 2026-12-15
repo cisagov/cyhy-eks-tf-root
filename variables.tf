@@ -48,8 +48,8 @@ variable "eks_cluster_name" {
 }
 
 variable "eks_cluster_version" {
-  default     = "1.33"
-  description = "The Kubernetes version of the EKS cluster (e.g. \"1.33\")."
+  default     = "1.37"
+  description = "The Kubernetes version of the EKS cluster (e.g. \"1.37\")."
   nullable    = false
   type        = string
 }
