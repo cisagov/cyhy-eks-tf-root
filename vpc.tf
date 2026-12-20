@@ -23,7 +23,7 @@ module "subnets" {
   }
 
   source  = "cloudposse/dynamic-subnets/aws"
-  version = "2.4.2"
+  version = "3.1.1"
 
   availability_zones  = var.aws_availability_zones
   igw_id              = [module.vpc.igw_id]
