@@ -43,6 +43,28 @@ resource "aws_iam_role_policy_attachment" "eks_cluster" {
   role       = aws_iam_role.eks_cluster.name
 }
 
+# The managed AmazonEKSLoadBalancingPolicy has not caught up with the
+# EC2 quota-validation call that CreateLoadBalancer now makes; without
+# it, Auto Mode cannot provision ALBs (observed as AccessDenied on
+# ec2:ValidateSecurityGroupQuotasForInterface). Drop this supplement
+# once the managed policy includes the action.
+data "aws_iam_policy_document" "eks_load_balancing_supplement" {
+  statement {
+    actions = [
+      "ec2:ValidateSecurityGroupQuotasForInterface",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "eks_load_balancing_supplement" {
+  provider = aws.provisionaccount
+
+  name   = "LoadBalancingManagedPolicySupplement"
+  policy = data.aws_iam_policy_document.eks_load_balancing_supplement.json
+  role   = aws_iam_role.eks_cluster.name
+}
+
 # ------------------------------------------------------------------------------
 # The node IAM role used by Auto Mode-managed instances.
 # ------------------------------------------------------------------------------
