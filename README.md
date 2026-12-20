@@ -122,7 +122,7 @@ bucket = "<terraform_state_bucket>"
 | github\_repository\_id | The numeric GitHub id of github\_repository (part of the immutable OIDC subject claim). | `string` | `"1504685311"` | no |
 | tags | Tags to apply to all AWS resources created (e.g. {"Team": "VM Fusion - Development", "Application": "CyHy Enrollment"}). | `map(string)` | `{}` | no |
 | vpc\_cidr\_block | The CIDR block to use for the cyhy-enrollment VPC (e.g. "10.231.0.0/16"). | `string` | `"10.231.0.0/16"` | no |
-| waf\_captcha\_immunity\_time | How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate. | `number` | `3600` | no |
+| waf\_captcha\_immunity\_time | How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate. | `number` | `43200` | no |
 
 ## Outputs ##
 

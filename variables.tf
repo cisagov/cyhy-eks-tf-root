@@ -104,7 +104,10 @@ variable "tags" {
 }
 
 variable "waf_captcha_immunity_time" {
-  default     = 3600
+  # Half a day: the enrollment form is a single-page app that touches
+  # the server only at first load and final submit, so a short immunity
+  # window expires invisibly mid-form and fails the submission.
+  default     = 43200
   description = "How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate."
   nullable    = false
   type        = number
