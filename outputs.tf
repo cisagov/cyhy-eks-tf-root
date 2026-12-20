@@ -28,6 +28,11 @@ output "subnets" {
   value       = module.subnets
 }
 
+output "waf_web_acl" {
+  description = "The WAF web ACL (CAPTCHA gate) that the development deployment's Ingress attaches to its ALB."
+  value       = aws_wafv2_web_acl.dev_gate
+}
+
 output "vpc" {
   description = "The cyhy-enrollment VPC."
   value       = module.vpc

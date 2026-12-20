@@ -34,7 +34,7 @@ variable "ecr_images_to_keep" {
 }
 
 variable "ecr_repository_names" {
-  default     = ["cyhy-enrollment-api", "cyhy-enrollment-frontend"]
+  default     = ["cyhy-enrollment-api", "cyhy-enrollment-db", "cyhy-enrollment-frontend"]
   description = "The names of the ECR repositories to create for the enrollment application images."
   nullable    = false
   type        = list(string)
@@ -87,6 +87,13 @@ variable "tags" {
   description = "Tags to apply to all AWS resources created (e.g. {\"Team\": \"VM Fusion - Development\", \"Application\": \"CyHy Enrollment\"})."
   nullable    = false
   type        = map(string)
+}
+
+variable "waf_captcha_immunity_time" {
+  default     = 3600
+  description = "How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate."
+  nullable    = false
+  type        = number
 }
 
 variable "vpc_cidr_block" {
