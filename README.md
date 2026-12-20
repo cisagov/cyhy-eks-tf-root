@@ -88,14 +88,17 @@ bucket = "<terraform_state_bucket>"
 | [aws_iam_role.github_actions_ecr_push](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role.sops_decrypt](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role_policy.ecr_push](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
+| [aws_iam_role_policy.eks_load_balancing_supplement](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.sops_decrypt](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy_attachment.eks_cluster](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.eks_node](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_kms_alias.sops](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_alias) | resource |
 | [aws_kms_key.sops](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
+| [aws_wafv2_web_acl.dev_gate](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_web_acl) | resource |
 | [aws_caller_identity.cyhy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_iam_policy_document.ecr_push](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.eks_cluster_assume_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_iam_policy_document.eks_load_balancing_supplement](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.eks_node_assume_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.github_actions_assume_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.pod_identity_assume_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
@@ -108,15 +111,18 @@ bucket = "<terraform_state_bucket>"
 | aws\_availability\_zones | The list of AWS availability zones to deploy into (e.g. ["us-east-1a", "us-east-1b", "us-east-1c"]). | `list(string)` | ```[ "us-east-1a", "us-east-1b", "us-east-1c" ]``` | no |
 | aws\_region | The AWS region to deploy into (e.g. "us-east-1"). | `string` | `"us-east-1"` | no |
 | ecr\_images\_to\_keep | The number of images to retain in each ECR repository before the lifecycle policy expires the oldest. | `number` | `20` | no |
-| ecr\_repository\_names | The names of the ECR repositories to create for the enrollment application images. | `list(string)` | ```[ "cyhy-enrollment-api", "cyhy-enrollment-frontend" ]``` | no |
+| ecr\_repository\_names | The names of the ECR repositories to create for the enrollment application images. | `list(string)` | ```[ "cyhy-enrollment-api", "cyhy-enrollment-db", "cyhy-enrollment-frontend" ]``` | no |
 | eks\_cluster\_name | The name of the EKS cluster (also used to prefix the IAM roles associated with the cluster). | `string` | `"cyhy"` | no |
 | eks\_cluster\_version | The Kubernetes version of the EKS cluster (e.g. "1.37"). | `string` | `"1.37"` | no |
 | eks\_endpoint\_public\_access | Whether the EKS cluster API endpoint is reachable from the internet (true is reasonable for a development deployment; access is still authenticated and authorized via IAM). | `bool` | `true` | no |
 | flux\_kustomize\_controller\_service\_account | The name of the Kubernetes service account used by Flux's kustomize-controller (granted SOPS KMS decryption via EKS Pod Identity). | `string` | `"kustomize-controller"` | no |
 | flux\_namespace | The Kubernetes namespace where Flux is installed. | `string` | `"flux-system"` | no |
+| github\_organization\_id | The numeric GitHub id of the organization that owns github\_repository (part of the immutable OIDC subject claim). | `string` | `"18539691"` | no |
 | github\_repository | The GitHub repository (owner/name) whose Actions workflows may assume the ECR push role. | `string` | `"cisagov/cyhy-enrollment"` | no |
+| github\_repository\_id | The numeric GitHub id of github\_repository (part of the immutable OIDC subject claim). | `string` | `"1504685311"` | no |
 | tags | Tags to apply to all AWS resources created (e.g. {"Team": "VM Fusion - Development", "Application": "CyHy Enrollment"}). | `map(string)` | `{}` | no |
 | vpc\_cidr\_block | The CIDR block to use for the cyhy-enrollment VPC (e.g. "10.231.0.0/16"). | `string` | `"10.231.0.0/16"` | no |
+| waf\_captcha\_immunity\_time | How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate. | `number` | `3600` | no |
 
 ## Outputs ##
 
@@ -129,6 +135,7 @@ bucket = "<terraform_state_bucket>"
 | sops\_kms\_key | The KMS key that SOPS uses to encrypt Kubernetes secrets in the cluster configuration repository. |
 | subnets | The subnets within the cyhy-enrollment VPC. |
 | vpc | The cyhy-enrollment VPC. |
+| waf\_web\_acl | The WAF web ACL (CAPTCHA gate) that the development deployment's Ingress attaches to its ALB. |
 <!-- END_TF_DOCS -->
 
 ## Notes ##

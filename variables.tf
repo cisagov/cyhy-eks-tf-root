@@ -75,9 +75,23 @@ variable "flux_namespace" {
   type        = string
 }
 
+variable "github_organization_id" {
+  default     = "18539691"
+  description = "The numeric GitHub id of the organization that owns github_repository (part of the immutable OIDC subject claim)."
+  nullable    = false
+  type        = string
+}
+
 variable "github_repository" {
   default     = "cisagov/cyhy-enrollment"
   description = "The GitHub repository (owner/name) whose Actions workflows may assume the ECR push role."
+  nullable    = false
+  type        = string
+}
+
+variable "github_repository_id" {
+  default     = "1504685311"
+  description = "The numeric GitHub id of github_repository (part of the immutable OIDC subject claim)."
   nullable    = false
   type        = string
 }

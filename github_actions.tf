@@ -17,8 +17,23 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       variable = "token.actions.githubusercontent.com:aud"
     }
     condition {
-      test     = "StringLike"
-      values   = ["repo:${var.github_repository}:*"]
+      test = "StringLike"
+      # Both subject-claim forms GitHub can present: the immutable form
+      # (owner and repository pinned by id, protecting against rename
+      # reuse) is what the repository currently sends
+      # (use_immutable_subject is enabled; check with
+      # `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`),
+      # and the legacy form covers that setting being turned off.
+      values = [
+        "repo:${var.github_repository}:*",
+        format(
+          "repo:%s@%s/%s@%s:*",
+          split("/", var.github_repository)[0],
+          var.github_organization_id,
+          split("/", var.github_repository)[1],
+          var.github_repository_id,
+        ),
+      ]
       variable = "token.actions.githubusercontent.com:sub"
     }
     principals {
