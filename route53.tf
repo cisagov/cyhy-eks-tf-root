@@ -1,17 +1,19 @@
 # Point the enrollment hostname at the application's load balancer.
 #
-# The load balancer is created in-cluster by the AWS Load Balancer
-# Controller reconciling the enrollment application's Ingress, so it
-# does not exist until that Ingress does; create_enrollment_alias_records
-# exists so a new deployment can be bootstrapped before then.
+# The load balancer is created in-cluster by EKS Auto Mode's built-in
+# load balancer controller reconciling the enrollment application's
+# Ingress, so it does not exist until that Ingress does;
+# create_enrollment_alias_records exists so a new deployment can be
+# bootstrapped before then.  Note that Auto Mode's controller tags its
+# load balancers differently than the open-source controller does.
 
 data "aws_lb" "enrollment" {
   count    = var.create_enrollment_alias_records ? 1 : 0
   provider = aws.provisionaccount
 
   tags = {
-    "elbv2.k8s.aws/cluster" = var.eks_cluster_name
-    "ingress.k8s.aws/stack" = var.enrollment_ingress_stack
+    "eks:eks-cluster-name"            = var.eks_cluster_name
+    "ingress.eks.amazonaws.com/stack" = var.enrollment_ingress_stack
   }
 }
 

@@ -81,7 +81,7 @@ variable "enrollment_hostname_label" {
 
 variable "enrollment_ingress_stack" {
   default     = "enrollment/enrollment"
-  description = "The namespace/name of the Kubernetes Ingress that fronts the enrollment application; the AWS Load Balancer Controller records it in the ingress.k8s.aws/stack tag on the load balancer it creates, and the alias records find the load balancer by that tag."
+  description = "The namespace/name of the Kubernetes Ingress that fronts the enrollment application; EKS Auto Mode's load balancer controller records it in the ingress.eks.amazonaws.com/stack tag on the load balancer it creates, and the alias records find the load balancer by that tag."
   nullable    = false
   type        = string
 }
