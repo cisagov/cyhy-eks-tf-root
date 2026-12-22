@@ -128,16 +128,6 @@ variable "tags" {
   type        = map(string)
 }
 
-variable "waf_captcha_immunity_time" {
-  # Half a day: the enrollment form is a single-page app that touches
-  # the server only at first load and final submit, so a short immunity
-  # window expires invisibly mid-form and fails the submission.
-  default     = 43200
-  description = "How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate."
-  nullable    = false
-  type        = number
-}
-
 variable "waf_rate_limit" {
   # The enrollment form is a single-page application: a legitimate
   # client loads the page once and submits it once, so even many users
