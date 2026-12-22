@@ -31,4 +31,9 @@ resource "aws_route53_record" "enrollment_alias" {
   name    = local.enrollment_hostname
   type    = "A"
   zone_id = local.dns_zone.zone_id
+
+  # The hostname's zone is HSTS-preloaded, so browsers require working
+  # TLS from the very first request; do not make the hostname resolve
+  # until the certificate has actually been issued.
+  depends_on = [aws_acm_certificate_validation.enrollment]
 }
