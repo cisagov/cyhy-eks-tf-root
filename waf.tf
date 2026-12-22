@@ -9,24 +9,18 @@
 #   2. Block anonymizing sources (VPNs, Tor, hosting providers).  The
 #      hosting-provider list covers the major clouds, so a tester
 #      working from an EC2 instance will be blocked.
-#   3. Block any address exceeding the request-rate ceiling, which caps
-#      what a scripted client can do with a harvested CAPTCHA token
-#      during its immunity window.
-#   4. Require every remaining request to carry a valid CAPTCHA token
-#      before it reaches the application.
+#   3. Block any address exceeding the request-rate ceiling.
+#
+# Authentication is not this ACL's job: the cluster configuration
+# repository puts a Login.gov gate (oauth2-proxy) between the ALB and
+# the application.
 
 resource "aws_wafv2_web_acl" "dev_gate" {
   provider = aws.provisionaccount
 
-  description = "Requires a CAPTCHA solution before serving the development deployment."
+  description = "Blocks known-hostile sources and request floods for the development deployment."
   name        = "${var.eks_cluster_name}-dev-gate"
   scope       = "REGIONAL"
-
-  captcha_config {
-    immunity_time_property {
-      immunity_time = var.waf_captcha_immunity_time
-    }
-  }
 
   default_action {
     allow {}
@@ -94,40 +88,6 @@ resource "aws_wafv2_web_acl" "dev_gate" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "${var.eks_cluster_name}-dev-gate-rate-limit"
-      sampled_requests_enabled   = true
-    }
-  }
-
-  rule {
-    name     = "captcha-everything"
-    priority = 4
-
-    action {
-      captcha {}
-    }
-
-    statement {
-      # Matches every request: a URI path is always at least zero bytes
-      # long.  WAFv2 has no match-all statement type, so this is the
-      # conventional always-true predicate.
-      size_constraint_statement {
-        comparison_operator = "GE"
-        size                = 0
-
-        field_to_match {
-          uri_path {}
-        }
-
-        text_transformation {
-          priority = 0
-          type     = "NONE"
-        }
-      }
-    }
-
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      metric_name                = "${var.eks_cluster_name}-dev-gate-captcha"
       sampled_requests_enabled   = true
     }
   }
