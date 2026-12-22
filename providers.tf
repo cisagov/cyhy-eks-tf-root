@@ -21,3 +21,19 @@ provider "aws" {
   profile = "cool-cyhy-provisionaccount"
   region  = var.aws_region
 }
+
+# This is the provider that is used to modify resource records in the
+# delegated DNS zone where the enrollment hostname lives.  The role it
+# assumes is exported by the cool-dns-cyber.dhs.gov root module.
+provider "aws" {
+  alias = "route53resourcechange"
+  assume_role {
+    role_arn     = data.terraform_remote_state.dns_cyber_dhs_gov.outputs.route53resourcechange_role.arn
+    session_name = local.caller_user_name
+  }
+  default_tags {
+    tags = var.tags
+  }
+
+  region = var.aws_region
+}
