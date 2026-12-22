@@ -1,9 +1,19 @@
-# The development deployment's front gate: a WAF web ACL that requires
-# every request to carry a valid CAPTCHA token before it reaches the
-# application.  The cluster configuration repository attaches it to the
-# application's ALB via the alb.ingress.kubernetes.io/wafv2-acl-arn
-# Ingress annotation.  ALB target-group health checks do not traverse
-# WAF, so they are unaffected.
+# The development deployment's front gate: a WAF web ACL that the
+# cluster configuration repository attaches to the application's ALB
+# via the alb.ingress.kubernetes.io/wafv2-acl-arn Ingress annotation.
+# ALB target-group health checks do not traverse WAF, so they are
+# unaffected.
+#
+# Rules, in evaluation order:
+#   1. Block addresses on Amazon's threat-intelligence lists.
+#   2. Block anonymizing sources (VPNs, Tor, hosting providers).  The
+#      hosting-provider list covers the major clouds, so a tester
+#      working from an EC2 instance will be blocked.
+#   3. Block any address exceeding the request-rate ceiling, which caps
+#      what a scripted client can do with a harvested CAPTCHA token
+#      during its immunity window.
+#   4. Require every remaining request to carry a valid CAPTCHA token
+#      before it reaches the application.
 
 resource "aws_wafv2_web_acl" "dev_gate" {
   provider = aws.provisionaccount
@@ -23,8 +33,74 @@ resource "aws_wafv2_web_acl" "dev_gate" {
   }
 
   rule {
-    name     = "captcha-everything"
+    name     = "ip-reputation"
     priority = 1
+
+    override_action {
+      none {}
+    }
+
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesAmazonIpReputationList"
+        vendor_name = "AWS"
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "${var.eks_cluster_name}-dev-gate-ip-reputation"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "anonymous-ip"
+    priority = 2
+
+    override_action {
+      none {}
+    }
+
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesAnonymousIpList"
+        vendor_name = "AWS"
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "${var.eks_cluster_name}-dev-gate-anonymous-ip"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "rate-limit"
+    priority = 3
+
+    action {
+      block {}
+    }
+
+    statement {
+      rate_based_statement {
+        aggregate_key_type = "IP"
+        limit              = var.waf_rate_limit
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "${var.eks_cluster_name}-dev-gate-rate-limit"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "captcha-everything"
+    priority = 4
 
     action {
       captcha {}
