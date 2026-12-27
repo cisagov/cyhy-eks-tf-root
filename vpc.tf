@@ -9,7 +9,7 @@ module "vpc" {
   }
 
   source  = "cloudposse/vpc/aws"
-  version = "2.2.0"
+  version = "3.1.0"
 
   ipv4_primary_cidr_block = var.vpc_cidr_block
   name                    = "cyhy-enrollment"
