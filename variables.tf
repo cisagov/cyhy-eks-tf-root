@@ -4,7 +4,11 @@
 # You must provide a value for each of these parameters.
 # ------------------------------------------------------------------------------
 
-# (none)
+variable "terraform_state_bucket" {
+  description = "The name of the S3 bucket where Terraform state is stored (e.g. \"my-terraform-state-bucket\")."
+  nullable    = false
+  type        = string
+}
 
 # ------------------------------------------------------------------------------
 # OPTIONAL PARAMETERS
@@ -24,6 +28,13 @@ variable "aws_region" {
   description = "The AWS region to deploy into (e.g. \"us-east-1\")."
   nullable    = false
   type        = string
+}
+
+variable "create_enrollment_alias_records" {
+  default     = true
+  description = "Whether to create the alias records that point the enrollment hostname at the application's load balancer.  Set this to false when bootstrapping a new deployment, since the load balancer does not exist until the Kubernetes Ingress for the enrollment application has been created."
+  nullable    = false
+  type        = bool
 }
 
 variable "ecr_images_to_keep" {
@@ -61,6 +72,20 @@ variable "eks_endpoint_public_access" {
   type        = bool
 }
 
+variable "enrollment_hostname_label" {
+  default     = "cyhy"
+  description = "The DNS label that is prepended to the delegated zone's domain name to form the enrollment application's hostname (e.g. a label of \"enroll\" in a zone named \"example.gov\" yields \"enroll.example.gov\")."
+  nullable    = false
+  type        = string
+}
+
+variable "enrollment_ingress_stack" {
+  default     = "enrollment/enrollment"
+  description = "The namespace/name of the Kubernetes Ingress that fronts the enrollment application; EKS Auto Mode's load balancer controller records it in the ingress.eks.amazonaws.com/stack tag on the load balancer it creates, and the alias records find the load balancer by that tag."
+  nullable    = false
+  type        = string
+}
+
 variable "flux_kustomize_controller_service_account" {
   default     = "kustomize-controller"
   description = "The name of the Kubernetes service account used by Flux's kustomize-controller (granted SOPS KMS decryption via EKS Pod Identity)."
@@ -75,9 +100,23 @@ variable "flux_namespace" {
   type        = string
 }
 
+variable "github_organization_id" {
+  default     = "18539691"
+  description = "The numeric GitHub id of the organization that owns github_repository (part of the immutable OIDC subject claim)."
+  nullable    = false
+  type        = string
+}
+
 variable "github_repository" {
   default     = "cisagov/cyhy-enrollment"
   description = "The GitHub repository (owner/name) whose Actions workflows may assume the ECR push role."
+  nullable    = false
+  type        = string
+}
+
+variable "github_repository_id" {
+  default     = "1504685311"
+  description = "The numeric GitHub id of github_repository (part of the immutable OIDC subject claim)."
   nullable    = false
   type        = string
 }
@@ -90,7 +129,10 @@ variable "tags" {
 }
 
 variable "waf_captcha_immunity_time" {
-  default     = 3600
+  # Half a day: the enrollment form is a single-page app that touches
+  # the server only at first load and final submit, so a short immunity
+  # window expires invisibly mid-form and fails the submission.
+  default     = 43200
   description = "How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate."
   nullable    = false
   type        = number
