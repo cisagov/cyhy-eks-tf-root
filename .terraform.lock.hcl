@@ -3,7 +3,7 @@
 
 provider "registry.terraform.io/hashicorp/aws" {
   version     = "6.75.0"
-  constraints = ">= 2.0.0, >= 3.71.0, >= 4.9.0, ~> 6.7"
+  constraints = ">= 2.0.0, >= 4.9.0, >= 5.0.0, ~> 6.7"
   hashes = [
     "h1:/FPftqWq3R9DtdAAJ4i5E9xT6H8i1VIrvueU4alm0EY=",
     "h1:Pe5Gi5kqiPJT+iyswyufgK/KgH6GMYw4avtaEwERMwU=",
