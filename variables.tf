@@ -4,7 +4,11 @@
 # You must provide a value for each of these parameters.
 # ------------------------------------------------------------------------------
 
-# (none)
+variable "terraform_state_bucket" {
+  description = "The name of the S3 bucket where Terraform state is stored (e.g. \"my-terraform-state-bucket\")."
+  nullable    = false
+  type        = string
+}
 
 # ------------------------------------------------------------------------------
 # OPTIONAL PARAMETERS
@@ -24,6 +28,13 @@ variable "aws_region" {
   description = "The AWS region to deploy into (e.g. \"us-east-1\")."
   nullable    = false
   type        = string
+}
+
+variable "create_enrollment_alias_records" {
+  default     = true
+  description = "Whether to create the alias records that point the enrollment hostname at the application's load balancer.  Set this to false when bootstrapping a new deployment, since the load balancer does not exist until the Kubernetes Ingress for the enrollment application has been created."
+  nullable    = false
+  type        = bool
 }
 
 variable "ecr_images_to_keep" {
@@ -59,6 +70,20 @@ variable "eks_endpoint_public_access" {
   description = "Whether the EKS cluster API endpoint is reachable from the internet (true is reasonable for a development deployment; access is still authenticated and authorized via IAM)."
   nullable    = false
   type        = bool
+}
+
+variable "enrollment_hostname_label" {
+  default     = "cyhy"
+  description = "The DNS label that is prepended to the delegated zone's domain name to form the enrollment application's hostname (e.g. a label of \"enroll\" in a zone named \"example.gov\" yields \"enroll.example.gov\")."
+  nullable    = false
+  type        = string
+}
+
+variable "enrollment_ingress_stack" {
+  default     = "enrollment/enrollment"
+  description = "The namespace/name of the Kubernetes Ingress that fronts the enrollment application; EKS Auto Mode's load balancer controller records it in the ingress.eks.amazonaws.com/stack tag on the load balancer it creates, and the alias records find the load balancer by that tag."
+  nullable    = false
+  type        = string
 }
 
 variable "flux_kustomize_controller_service_account" {

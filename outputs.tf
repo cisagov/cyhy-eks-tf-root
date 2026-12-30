@@ -8,6 +8,16 @@ output "eks_cluster" {
   value       = aws_eks_cluster.enrollment
 }
 
+output "enrollment_certificate_arn" {
+  description = "The ARN of the ACM certificate for the enrollment application's hostname."
+  value       = aws_acm_certificate.enrollment.arn
+}
+
+output "enrollment_hostname" {
+  description = "The fully-qualified hostname where the enrollment form is served."
+  value       = local.enrollment_hostname
+}
+
 output "github_actions_ecr_push_role" {
   description = "The IAM role that GitHub Actions workflows in the application repository assume to push images to ECR."
   value       = aws_iam_role.github_actions_ecr_push
