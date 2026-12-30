@@ -132,8 +132,8 @@ variable "waf_rate_limit" {
   # The enrollment form is a single-page application: a legitimate
   # client loads the page once and submits it once, so even many users
   # sharing one NAT or VPN egress address sit far below this ceiling.
-  # Its purpose is to cap what a scripted client can do with a
-  # harvested CAPTCHA token during the token's immunity window.
+  # Its purpose is to cap what a single scripted client can send at
+  # the application.
   default     = 600
   description = "The maximum number of requests a single IP address may make in any five-minute window before further requests from it are blocked by the development deployment's WAF gate (e.g. 600)."
   nullable    = false
