@@ -44,6 +44,17 @@ resource "aws_wafv2_web_acl" "dev_gate" {
       managed_rule_group_statement {
         name        = "AWSManagedRulesAmazonIpReputationList"
         vendor_name = "AWS"
+
+        # AWSManagedIPDDoSList is the one rule in this group whose
+        # default action is Count rather than Block; override it so the
+        # group blocks everything it matches.
+        rule_action_override {
+          action_to_use {
+            block {}
+          }
+
+          name = "AWSManagedIPDDoSList"
+        }
       }
     }
 
