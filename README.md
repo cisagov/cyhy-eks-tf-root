@@ -135,7 +135,7 @@ bucket = "<terraform_state_bucket>"
 | tags | Tags to apply to all AWS resources created (e.g. {"Team": "VM Fusion - Development", "Application": "CyHy Enrollment"}). | `map(string)` | `{}` | no |
 | terraform\_state\_bucket | The name of the S3 bucket where Terraform state is stored (e.g. "my-terraform-state-bucket"). | `string` | n/a | yes |
 | vpc\_cidr\_block | The CIDR block to use for the cyhy-enrollment VPC (e.g. "10.231.0.0/16"). | `string` | `"10.231.0.0/16"` | no |
-| waf\_captcha\_immunity\_time | How long (in seconds) a solved CAPTCHA exempts a client from being re-challenged by the development deployment's WAF gate. | `number` | `43200` | no |
+| waf\_rate\_limit | The maximum number of requests a single IP address may make in any five-minute window before further requests from it are blocked by the development deployment's WAF gate (e.g. 600). | `number` | `600` | no |
 
 ## Outputs ##
 
@@ -150,7 +150,7 @@ bucket = "<terraform_state_bucket>"
 | sops\_kms\_key | The KMS key that SOPS uses to encrypt Kubernetes secrets in the cluster configuration repository. |
 | subnets | The subnets within the cyhy-enrollment VPC. |
 | vpc | The cyhy-enrollment VPC. |
-| waf\_web\_acl | The WAF web ACL (CAPTCHA gate) that the development deployment's Ingress attaches to its ALB. |
+| waf\_web\_acl | The WAF web ACL that the development deployment's Ingress attaches to its ALB. |
 <!-- END_TF_DOCS -->
 
 ## Notes ##
